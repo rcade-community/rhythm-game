@@ -49,7 +49,7 @@ export class Menu {
         p.fill(220, 210, 255);
         p.textSize(15);
         p.text(this.title, W / 2, 24);
-        p.fill(120, 110, 150);
+        p.fill(158, 146, 188);
         p.textSize(8);
         p.text("UP/DOWN  ·  A / START to play  ·  B to go back", W / 2, 40);
 
@@ -69,17 +69,17 @@ export class Menu {
 
             if (sel) {
                 p.noStroke();
-                p.fill(40, 30, 70);
+                p.fill(62, 46, 108);
                 p.rect(20, y - ROW_H / 2 + 2, W - 40, ROW_H - 4, 3);
             }
-            p.fill(sel ? 235 : 130, sel ? 220 : 122, sel ? 255 : 160);
+            p.fill(sel ? 235 : 158, sel ? 220 : 146, sel ? 255 : 192);
             p.textSize(sel ? 13 : 11);
             p.text((sel ? "▶ " : "  ") + g.title, 32, y);
         }
 
         // Scroll hints
         p.textAlign(p.CENTER, p.CENTER);
-        p.fill(90, 80, 120);
+        p.fill(132, 120, 165);
         p.textSize(9);
         if (this.scroll > 0) p.text("▲", W / 2, LIST_TOP - 6);
         if (this.scroll + VISIBLE < n) p.text("▼", W / 2, LIST_TOP + VISIBLE * ROW_H + 4);

@@ -490,14 +490,14 @@ function evaluateLane(ls: LaneState, currentBeat: number, laneInput: LaneInput, 
 
 function drawBackground(): void {
     p.background(10, 8, 20);
-    p.stroke(28, 24, 46);
+    p.stroke(48, 42, 78);
     p.strokeWeight(0.5);
     for (let x = 0; x < W; x += 24) p.line(x, 0, x, H);
     for (let y = 0; y < H; y += 24) p.line(0, y, W, y);
 
     // Center divider between the two lanes
-    p.stroke(50, 42, 80);
-    p.strokeWeight(1);
+    p.stroke(105, 92, 152);
+    p.strokeWeight(1.5);
     p.line(W / 2, NOTE_TOP - 8, W / 2, HIT_Y + 6);
 }
 
@@ -507,13 +507,20 @@ function tintedColor(base: RGB, tint: number): RGB {
 
 function drawLanePanel(ls: LaneState, currentBeat: number): void {
     const x0 = laneOriginX(ls.lane);
-    const bg = lerpColor([18, 14, 32], [46, 20, 58], ls.tint);
+    const bg = lerpColor([30, 24, 52], [72, 34, 92], ls.tint);
 
     p.noStroke();
     p.fill(bg[0], bg[1], bg[2]);
     p.rect(x0, NOTE_TOP - 6, LANE_W, HIT_Y - NOTE_TOP + 12, 3);
 
-    p.stroke(40, 35, 65);
+    // Lane edge rails — on the cabinet the panel fill vanishes into glare;
+    // the lanes need bright boundaries to exist visually.
+    p.stroke(128, 112, 190);
+    p.strokeWeight(1.5);
+    p.line(x0, NOTE_TOP - 6, x0, HIT_Y + 6);
+    p.line(x0 + LANE_W, NOTE_TOP - 6, x0 + LANE_W, HIT_Y + 6);
+
+    p.stroke(88, 78, 132);
     p.strokeWeight(0.5);
     const startBeat = Math.floor(currentBeat);
     for (let b = startBeat; b <= currentBeat + LOOKAHEAD_BEATS + 1; b++) {
@@ -523,11 +530,11 @@ function drawLanePanel(ls: LaneState, currentBeat: number): void {
 
     const hit = lerpColor([160, 130, 240], COLOR_SPIN, ls.tint);
     p.stroke(hit[0], hit[1], hit[2]);
-    p.strokeWeight(2);
+    p.strokeWeight(3);
     p.line(x0 - 2, HIT_Y, x0 + LANE_W + 2, HIT_Y);
     p.noFill();
-    p.stroke(hit[0], hit[1], hit[2], 40);
-    p.strokeWeight(7);
+    p.stroke(hit[0], hit[1], hit[2], 80);
+    p.strokeWeight(9);
     p.line(x0 - 2, HIT_Y, x0 + LANE_W + 2, HIT_Y);
 }
 
@@ -651,11 +658,11 @@ function drawSpinNote(ev: NoteEvent, note: ActiveNote, currentBeat: number, x0: 
     // Full-track duration region
     p.noStroke();
     if (lapsed) p.fill(235, 60, 60, blink ? 110 : 50);   // stalled: flash red, fresh spin to recover
-    else        p.fill(sr, sg, sb, active ? 80 : 45);
+    else        p.fill(sr, sg, sb, active ? 115 : 70);
     p.rect(x0 + 1, tailY, LANE_W - 2, Math.max(0, headY - tailY), 3);
 
     // Edge rails make the continuation readable even at low alpha
-    p.stroke(lapsed ? 235 : sr, lapsed ? 60 : sg, lapsed ? 60 : sb, active || lapsed ? 200 : 130);
+    p.stroke(lapsed ? 235 : sr, lapsed ? 60 : sg, lapsed ? 60 : sb, active || lapsed ? 230 : 170);
     p.strokeWeight(1.5);
     p.line(x0 + 1, tailY, x0 + 1, headY);
     p.line(x0 + LANE_W - 1, tailY, x0 + LANE_W - 1, headY);
@@ -755,7 +762,7 @@ function drawPlatter(ls: LaneState): void {
     // Rim: brightens briefly after a correct spinner hit (input feedback).
     const flashAge = p.frameCount - ls.platterFlashFrame;
     const flash = flashAge < 12 ? 1 - flashAge / 12 : 0;
-    let rim = lerpColor([80, 70, 110], COLOR_SPIN, ls.tint);
+    let rim = lerpColor([150, 135, 205], COLOR_SPIN, ls.tint);
     rim = lerpColor(rim, [255, 250, 200], flash);
     p.stroke(rim[0], rim[1], rim[2]);
     p.strokeWeight(2.5 + flash * 1.5);
@@ -765,15 +772,15 @@ function drawPlatter(ls: LaneState): void {
     p.noFill();
     p.strokeWeight(0.5);
     for (let gr = 6; gr < r - 3; gr += 4) {
-        const alpha = p.map(gr, 6, r - 3, 25, 70);
-        p.stroke(70, 60, 100, alpha);
+        const alpha = p.map(gr, 6, r - 3, 60, 130);
+        p.stroke(115, 100, 160, alpha);
         p.ellipse(cx, cy, gr * 2, gr * 2);
     }
 
     const lx = cx + Math.cos(ls.platterAngle) * (r - 4);
     const ly = cy + Math.sin(ls.platterAngle) * (r - 4);
-    p.stroke(150, 120, 210, 200);
-    p.strokeWeight(1.5);
+    p.stroke(225, 205, 255, 230);
+    p.strokeWeight(2);
     p.line(cx, cy, lx, ly);
 
     p.noStroke();
@@ -826,7 +833,7 @@ function drawJudgments(ls: LaneState): void {
         const alpha = p.map(age, 16, 40, 255, 0);
         const dy    = p.map(age, 0, 40, 0, -12);
         p.textAlign(p.CENTER, p.CENTER);
-        p.textSize(10);
+        p.textSize(11);
         p.noStroke();
         if (j.text.startsWith("PERFECT"))  p.fill(255, 240, 80, alpha);
         else if (j.text === "GOOD")         p.fill(80, 220, 120, alpha);
@@ -838,9 +845,9 @@ function drawJudgments(ls: LaneState): void {
 
 function drawHUD(currentBeat: number): void {
     p.noStroke();
-    p.fill(200, 195, 220);
+    p.fill(225, 220, 245);
     p.textAlign(p.RIGHT, p.TOP);
-    p.textSize(9);
+    p.textSize(10);
     p.text(score.toString().padStart(7, "0"), W - 4, 2);
 
     if (combo > 1) {
@@ -853,21 +860,26 @@ function drawHUD(currentBeat: number): void {
     // Life bar spans both lanes
     const barX = laneOriginX("left");
     const barW = laneOriginX("right") + LANE_W - barX;
-    const barY = PLATTER_CY + PLATTER_R + 6;
-    p.fill(35, 28, 55);
-    p.rect(barX, barY, barW, 5, 2);
+    const barY = PLATTER_CY + PLATTER_R + 4;
+    p.fill(48, 40, 72);
+    p.rect(barX, barY, barW, 8, 2);
     const lc = life > 0.5 ? p.color(80, 200, 120) : life > 0.25 ? p.color(230, 180, 40) : p.color(220, 60, 60);
     p.fill(lc);
-    p.rect(barX, barY, barW * life, 5, 2);
+    p.rect(barX, barY, barW * life, 8, 2);
+    // Bright frame so the empty portion of the bar reads on the cabinet too
+    p.noFill();
+    p.stroke(150, 138, 195);
+    p.strokeWeight(1);
+    p.rect(barX, barY, barW, 8, 2);
     p.noStroke();
-    p.fill(100, 90, 130);
+    p.fill(150, 140, 180);
     p.textAlign(p.LEFT, p.BASELINE);
     p.textSize(6);
     p.text("LIFE", barX, barY - 1);
 
     p.textAlign(p.RIGHT, p.BOTTOM);
     p.textSize(7);
-    p.fill(80, 75, 110);
+    p.fill(130, 120, 160);
     p.text(`♪${Math.floor(currentBeat)}`, W - 4, H - 3);
 
     if (practiceMode || loopStartBeat !== null) {
@@ -882,8 +894,8 @@ function drawHUD(currentBeat: number): void {
 
     if (currentBeat < 5) {
         p.textAlign(p.CENTER, p.BOTTOM);
-        p.textSize(6.5);
-        p.fill(100, 90, 130, 200);
+        p.textSize(7);
+        p.fill(155, 145, 190, 230);
         p.text("A/B=tap  hold=sustain  A+B=double  SPIN/L-R=scratch,hold=spin", W / 2, H - 12);
     }
 
@@ -945,7 +957,7 @@ function drawSelectFrame(title: string, hint: string): void {
     p.fill(220, 210, 255);
     p.textSize(13);
     p.text(title, W / 2, 20);
-    p.fill(90, 82, 118);
+    p.fill(142, 130, 172);
     p.textSize(7);
     p.text(hint, W / 2, H - 10);
 }
@@ -982,10 +994,10 @@ function frameSongSelect(input: InputSnapshot): void {
         const sel = i === songSel;
         if (sel) {
             p.noStroke();
-            p.fill(40, 30, 70);
+            p.fill(62, 46, 108);
             p.rect(8, y - 8, 172, 17, 3);
         }
-        p.fill(sel ? 235 : 130, sel ? 220 : 122, sel ? 255 : 160);
+        p.fill(sel ? 235 : 158, sel ? 220 : 146, sel ? 255 : 192);
         p.textSize(sel ? 9.5 : 8.5);
         p.text((sel ? "▶ " : "  ") + song0Title(SONGS[i]), 14, y);
     }
@@ -993,17 +1005,22 @@ function frameSongSelect(input: InputSnapshot): void {
     // Info panel (right column)
     const ix = 192;
     p.noStroke();
-    p.fill(20, 16, 36);
+    p.fill(32, 26, 54);
     p.rect(ix - 4, 40, W - ix - 6, 150, 4);
+    p.noFill();
+    p.stroke(120, 106, 178);
+    p.strokeWeight(1);
+    p.rect(ix - 4, 40, W - ix - 6, 150, 4);
+    p.noStroke();
     p.textAlign(p.LEFT, p.TOP);
     p.fill(235, 225, 255);
     p.textSize(8.5);
     p.text(wrapText(song.title, 24), ix + 4, 48);
-    p.fill(140, 130, 170);
+    p.fill(172, 160, 202);
     p.textSize(7);
     p.text(song.artist, ix + 4, 74);
 
-    p.fill(170, 160, 200);
+    p.fill(196, 186, 224);
     p.textSize(7.5);
     p.text(`♪ ${fmtBpm(song)} BPM`, ix + 4, 94);
     p.text(`⏱ ${fmtLength(song)}`, ix + 4, 108);
@@ -1076,10 +1093,10 @@ function frameChartSelect(input: InputSnapshot): void {
         const c = options[i];
         if (sel) {
             p.noStroke();
-            p.fill(40, 30, 70);
+            p.fill(62, 46, 108);
             p.rect(8, y - 8, 164, 17, 3);
         }
-        p.fill(sel ? 235 : 130, sel ? 220 : 122, sel ? 255 : 160);
+        p.fill(sel ? 235 : 158, sel ? 220 : 146, sel ? 255 : 192);
         p.textSize(sel ? 9.5 : 8.5);
         p.text((sel ? "▶ " : "  ") + c.name, 14, y);
         p.textSize(7);
@@ -1092,8 +1109,13 @@ function frameChartSelect(input: InputSnapshot): void {
     // Stats panel
     const ix = 186;
     p.noStroke();
-    p.fill(20, 16, 36);
+    p.fill(32, 26, 54);
     p.rect(ix - 4, 40, W - ix - 6, 160, 4);
+    p.noFill();
+    p.stroke(120, 106, 178);
+    p.strokeWeight(1);
+    p.rect(ix - 4, 40, W - ix - 6, 160, 4);
+    p.noStroke();
     p.textAlign(p.LEFT, p.TOP);
     p.fill(235, 225, 255);
     p.textSize(8.5);
@@ -1316,7 +1338,7 @@ function frameResult(input: InputSnapshot): void {
 
     p.textAlign(p.CENTER, p.CENTER);
     p.textSize(8);
-    p.fill(110, 100, 140);
+    p.fill(152, 140, 182);
     p.text("A — replay   ·   B — charts   ·   hold START — exit", cx, py + ph - 12);
 
     if (input.aPressed) resetGame();
@@ -1500,7 +1522,7 @@ function frameRecDone(input: InputSnapshot): void {
     p.text(saved ? `${saved}  ·  ${copied}` : copied, cx, cy + 10);
 
     p.textSize(7);
-    p.fill(110, 100, 140);
+    p.fill(152, 140, 182);
     p.text("R = re-record  ·  T = play take  ·  C = copy  ·  A = play chart", cx, cy + 32);
 
     if (input.aPressed) resetGame();

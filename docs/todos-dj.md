@@ -190,10 +190,22 @@ This project doubles as a test case for semi-ambitious agent-driven development.
 
 - [ ] Cabinet top display board: something cute — current song, score, a little
       animation (record spinning? EQ bars bouncing to the beat?).
-- [ ] Test colors on the actual cabinet (dev screens read brighter; holds washed
-      out, though most of the game reads fine).
-- [ ] Investigate why dj washes out on the cabinet when other games don't —
-      deprioritized for now.
+- [x] Test colors on the actual cabinet (dev screens read brighter; holds washed
+      out, though most of the game reads fine). (Photos 2026-08-19: the glass
+      glare swallows everything below ~40% brightness — dark fills contribute
+      nothing; only bright pixels exist. Cabinet contrast pass landed: structure
+      moved into bright lines/edges — lane rails, brighter beat lines/divider/
+      platter rims, framed chunky life bar, bordered select/result panels,
+      lifted dim-text floors. Verify on the next cabinet visit; iterate with
+      photos + the glare-sim script if needed.)
+- [x] Investigate why dj washes out on the cabinet when other games don't —
+      deprioritized for now. (Two causes found: (1) p5 rendered a raw 336×262
+      backing store on the cabinet (DPR 1) that the shell upscales to mush —
+      fixed with pixelDensity(3); (2) DJ's design leaned on dark fills and
+      translucency that die under the glass glare, while other games are mostly
+      big bright opaque shapes — addressed by the contrast pass above. NOTE:
+      cabinet-side color-setting issue ("rainbow" hues) observed 2026-08-19 is
+      an rcade problem, not ours.)
 - [ ] Automatic chart generation from music. Two angles: ML (à la Dance Dance
       Convolution — learned onset/step placement), or good instructions for an
       AI agent — how to use aubio (`tools/analyze.py` precedent) to extract beat

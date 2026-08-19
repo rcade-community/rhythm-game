@@ -87,12 +87,12 @@ export function boot(mount: HTMLElement): void {
 
             // Backdrop: a big platter
             p.noStroke();
-            p.fill(20, 15, 38);
+            p.fill(32, 25, 58);
             p.ellipse(W / 2, 118, 150, 150);
             p.noFill();
             p.strokeWeight(0.5);
             for (let r = 20; r < 72; r += 7) {
-                p.stroke(60, 50, 95, 90);
+                p.stroke(105, 90, 155, 150);
                 p.ellipse(W / 2, 118, r * 2, r * 2);
             }
             p.noStroke();
@@ -103,14 +103,14 @@ export function boot(mount: HTMLElement): void {
             p.fill(235, 225, 255);
             p.textSize(34);
             p.text("DJ", W / 2, 62);
-            p.fill(120, 110, 150);
+            p.fill(162, 152, 192);
             p.textSize(8);
             p.text("turntable rhythm game", W / 2, 84);
 
             p.textSize(10);
             p.fill(200, 190, 230);
             p.text("A / START — play", W / 2, 208);
-            p.fill(90, 82, 118);
+            p.fill(142, 130, 172);
             p.textSize(7.5);
             p.text("B — prototype vault", W / 2, 226);
 
