@@ -1,0 +1,57 @@
+# Deploy the browser-playable demo to GitHub Pages at thill.me/rhythm-game/.
+#
+# This is separate from deploy.yaml, which publishes the game to the RCade
+# cabinet at RC. The Pages site is web/index.html — a browser port of the
+# cabinet's input-emulation plugins — hosting the built game in an iframe
+# under game/.
+
+name: Deploy web demo to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build game
+        run: npm run build
+      - name: Stage site
+        run: |
+          mkdir -p _site/game
+          cp web/index.html _site/
+          cp -R dist/. _site/game/
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

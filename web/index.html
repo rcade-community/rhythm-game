@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ — a turntable rhythm game</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  /* The game page is a fixed 336x262 surface (the cabinet screen); the
+     cabinet scales it as a whole window, so we scale the iframe the same way. */
+  #game {
+    position: fixed; left: 50%; top: 50%;
+    width: 336px; height: 262px;
+    border: 0; display: block;
+    transform-origin: center center;
+    image-rendering: pixelated;
+  }
+  #help {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+    color: #cfd3dc; background: rgba(10, 12, 18, 0.85);
+    border: 1px solid #2a3040; border-radius: 8px;
+    padding: 8px 14px; line-height: 1.7; text-align: center;
+    pointer-events: none; transition: opacity 0.5s;
+  }
+  #help.hidden { opacity: 0; }
+  #help kbd {
+    font-family: inherit; color: #e8a33d;
+    border: 1px solid #3a4050; border-radius: 3px; padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+<!-- src is assigned at the end of the script so the plugin-channel listener
+     is guaranteed to be installed before any game code runs. -->
+<iframe id="game" allow="autoplay"></iframe>
+<div id="help">
+  <kbd>1</kbd> start &nbsp; <kbd>W A S D</kbd> move &nbsp; <kbd>F</kbd>/<kbd>G</kbd> = A/B buttons
+  &nbsp; <kbd>C</kbd>/<kbd>V</kbd> or mouse wheel = spinner
+</div>
+<script>
+// Browser host for RCade games. In the arcade cabinet (an Electron app), games
+// acquire MessageChannel ports from host-side input plugins; this page plays
+// that role so the game is playable on the open web. The handshake, message
+// shapes, key map, and 16ms spinner repeat mirror the official plugins in
+// github.com/fcjr/RCade (plugins/input-classic, plugins/input-spinners), so
+// the keys match `rcade dev` exactly. Mouse wheel spinner input is a web-only
+// extra. This file is game-agnostic: it can host any rcade game that uses
+// these two plugins.
+
+const STEP_RESOLUTION = 64; // spinner steps per revolution, as on the cabinet
+
+const BUTTON_MAP = {
+  "KeyW": { type: "button", player: 1, button: "UP" },
+  "KeyS": { type: "button", player: 1, button: "DOWN" },
+  "KeyA": { type: "button", player: 1, button: "LEFT" },
+  "KeyD": { type: "button", player: 1, button: "RIGHT" },
+  "KeyF": { type: "button", player: 1, button: "A" },
+  "KeyG": { type: "button", player: 1, button: "B" },
+
+  "KeyI": { type: "button", player: 2, button: "UP" },
+  "KeyK": { type: "button", player: 2, button: "DOWN" },
+  "KeyJ": { type: "button", player: 2, button: "LEFT" },
+  "KeyL": { type: "button", player: 2, button: "RIGHT" },
+  "Semicolon": { type: "button", player: 2, button: "A" },
+  "Quote": { type: "button", player: 2, button: "B" },
+
+  "Digit1": { type: "system", player: 0, button: "ONE_PLAYER" },
+  "Digit2": { type: "system", player: 0, button: "TWO_PLAYER" },
+};
+
+const SPINNER_KEY_MAP = {
+  "KeyC":   { player: 1, delta: -1 },
+  "KeyV":   { player: 1, delta: 1 },
+  "Period": { player: 2, delta: -1 },
+  "Slash":  { player: 2, delta: 1 },
+};
+const SPINNER_REPEAT_INTERVAL = 16; // ~60Hz, same as the cabinet's keyboard emulation
+
+let classicPort = null;
+let spinnerPort = null;
+
+window.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data?.type !== "acquire_plugin_channel" || !data.nonce || !data.channel) return;
+
+  const { name, version } = data.channel;
+  if (name !== "@rcade/input-classic" && name !== "@rcade/input-spinners") return;
+
+  const channel = new MessageChannel();
+  if (name === "@rcade/input-classic") {
+    classicPort = channel.port1;
+  } else {
+    spinnerPort = channel.port1;
+    // The spinners client requests its config (step resolution) after connecting.
+    spinnerPort.onmessage = (e) => {
+      const { type, _nonce } = e.data ?? {};
+      if (type === "get_config" && _nonce) {
+        spinnerPort.postMessage({ _nonce, step_resolution: STEP_RESOLUTION });
+      }
+    };
+  }
+  channel.port1.start();
+  event.source.postMessage(
+    { type: "plugin_channel", nonce: data.nonce, channel: { name, version: version ?? "1.0.0" } },
+    "*",
+    [channel.port2],
+  );
+});
+
+function sendSpinner(player, delta) {
+  spinnerPort?.postMessage({
+    type: "spinners",
+    spinner1_step_delta: player === 1 ? delta : 0,
+    spinner2_step_delta: player === 2 ? delta : 0,
+  });
+}
+
+const spinnerIntervals = new Map();
+const help = document.getElementById("help");
+let helpTimer = setTimeout(() => help.classList.add("hidden"), 8000);
+function touchHelp() {
+  clearTimeout(helpTimer);
+  help.classList.add("hidden");
+}
+
+function handleKey(e, pressed) {
+  const spin = SPINNER_KEY_MAP[e.code];
+  if (spin) {
+    e.preventDefault();
+    touchHelp();
+    if (pressed && !spinnerIntervals.has(e.code)) {
+      sendSpinner(spin.player, spin.delta);
+      spinnerIntervals.set(e.code, setInterval(
+        () => sendSpinner(spin.player, spin.delta), SPINNER_REPEAT_INTERVAL));
+    } else if (!pressed) {
+      clearInterval(spinnerIntervals.get(e.code));
+      spinnerIntervals.delete(e.code);
+    }
+    return;
+  }
+
+  const mapping = BUTTON_MAP[e.code];
+  if (!mapping) return;
+  e.preventDefault();
+  touchHelp();
+  // No e.repeat filtering: the cabinet forwards auto-repeat too.
+  classicPort?.postMessage({ ...mapping, pressed });
+}
+
+function handleWheel(e) {
+  if (!spinnerPort) return;
+  e.preventDefault();
+  touchHelp();
+  const steps = Math.max(-8, Math.min(8, Math.round(e.deltaY / 15))) || Math.sign(e.deltaY);
+  if (steps) sendSpinner(1, steps);
+}
+
+// The iframe is same-origin, so listen inside it too — that's where keyboard
+// focus lives once the player clicks the game.
+function attach(target) {
+  target.addEventListener("keydown", (e) => handleKey(e, true));
+  target.addEventListener("keyup", (e) => handleKey(e, false));
+  target.addEventListener("wheel", handleWheel, { passive: false });
+}
+attach(window);
+const frame = document.getElementById("game");
+frame.addEventListener("load", () => attach(frame.contentWindow));
+
+// Scale the 336x262 game surface to fit the window, preferring integer
+// factors (like the cabinet's --scale) so pixels stay crisp.
+function fit() {
+  const raw = Math.min(window.innerWidth / 336, (window.innerHeight - 60) / 262);
+  const k = raw >= 1 ? Math.floor(raw) : raw;
+  frame.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+window.addEventListener("resize", fit);
+fit();
+
+frame.src = "game/";
+</script>
+</body>
+</html>

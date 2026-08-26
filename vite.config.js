@@ -83,6 +83,9 @@ function djTakesPlugin() {
 }
 
 export default defineConfig({
+    // Relative base so the same build works at the cabinet's root and under
+    // the web demo's /rhythm-game/game/ subdirectory.
+    base: "./",
     publicDir: "public",
     build: {
         assetsInlineLimit: 0,
