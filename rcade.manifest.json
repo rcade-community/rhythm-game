@@ -1,6 +1,6 @@
 {
   "$schema": "https://rcade.dev/manifest.schema.json",
-  "name": "rhythm-game",
+  "name": "rcade-dj",
   "display_name": "DJ",
   "description": "Turntable rhythm game for the rcade (plus a vault of mothballed prototypes)",
   "visibility": "internal",

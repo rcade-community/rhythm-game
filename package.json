@@ -1,8 +1,8 @@
 {
-    "name": "rhythm-game",
+    "name": "rcade-dj",
     "private": true,
     "version": "1.0.0",
-    "description": "A rhythm game for the rcade",
+    "description": "DJ — a two-lane turntable rhythm game for the rcade",
     "type": "module",
     "scripts": {
         "dev": "concurrently \"vite --port 5173 --strictPort\" \"rcade dev http://localhost:5173\"",
