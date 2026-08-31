@@ -1,8 +1,73 @@
 # DJ — Next steps
 
 Working list, brainstormed 2026-07-10. Roughly ordered later; capture first.
+New batches added 2026-08-31 (refactoring / utility features / songs).
 
 ## Todos
+
+### Refactoring (added 2026-08-31)
+
+- [ ] Delete the mothballed prototypes (they live forever in git; no need to
+      clutter the current code). Fallout simplifications: drop the home
+      screen's prototype-vault entry + Menu class, slim the platform layer
+      (GameContext's shared-song `beatNow` and shared AudioManager exist only
+      for the prototypes; DJ ignores them), and move the shared song asset to
+      mountain-king's own folder.
+- [ ] Split `dj/index.ts` (~1,500 lines): screens/ (song select, chart select,
+      playing, results, recording), note rendering, and a small shared-state
+      module.
+- [ ] Extract a named UI palette module (TEXT_DIM, FRAME, PANEL, …) — the
+      cabinet contrast pass left ~40 hard-coded RGB tuples across four files;
+      the next cabinet-tuning round should be a one-file change.
+- [ ] Promote the verification tooling into the repo: reusable headless
+      Playwright driver (drives the input-plugin singletons) + the glare-sim
+      script that predicts cabinet readability, under tools/ with npm scripts.
+      They currently die with each agent container.
+- [ ] CI: GitHub Action running `npm run check` on every PR (also the gate for
+      future community song PRs).
+- [ ] Docs refresh: `docs/specs/dj.md` predates acceleration/multi-song
+      (mark historical or rewrite); archive the completed items in this file
+      into a done-list so the active list stays scannable.
+- [ ] Dead-code sweep: duplicated W/H constants, unused helpers, etc.
+- [ ] Rename the game (current working name "rcade-dj" is fine for now; pick a
+      real name later — repo rename is a human GitHub-settings action).
+
+### Utility features (added 2026-08-31)
+
+- [ ] Automatic difficulty rating computed from chart analysis — build on
+      chartstats (note count, per-kind mix, avg/peak density; likely add
+      cross-lane simultaneity and spinner-direction churn). Calibrate against
+      the existing charts; show it on chart select.
+- [ ] Per-song high score list with initials entry (classic arcade 3-letter
+      joystick entry on the results screen for a top score). CONDITIONAL:
+      first verify the cabinet actually persists localStorage across
+      sessions/reboots (or find an rcade SDK storage API); if nothing
+      persists, session-scoped list only. If it works, make it competitive:
+      top-5 per chart, shown on song/chart select.
+- [ ] Easy / medium / hard authored chart for every song (replaces the current
+      recorded/authored split; the old hand-authored chart also needs
+      re-charting anyway — it predates the acceleration mechanics).
+- [ ] Named recorded charts: at take-save time (laptop, so real keyboard),
+      type a name for the take; the name shows in the take picker and chart
+      select.
+
+### Songs (added 2026-08-31)
+
+- [ ] Attribution for every song, displayed in-game (song info panel — bottom
+      of the song page) + a credits section in the README. Kevin MacLeod's
+      site (incompetech.com) specifies the required CC BY credit format — use
+      it for the existing song.
+- [ ] Add "Brightly Fancy" (Kevin MacLeod) — requested.
+- [ ] Add ~3 more songs, aiming for genre variety and non-MacLeod artists
+      where possible. Copyright matters: CC BY / CC0 (or similarly
+      redistributable) only, license verified at import time and recorded in
+      the song's folder.
+- [ ] Chart the new songs: aubio analysis (tools/analyze.py) for timing, then
+      hand-vary patterns to match the music. Document the workflow
+      agent-friendly (extend docs/songs.md or a docs/charting.md): how to run
+      the analysis, how to turn onsets into playable patterns per difficulty,
+      and any tricks discovered for charts that match the song — so future
+      song additions can point an agent at the doc and get good first charts.
 
 ### Recording mode
 
