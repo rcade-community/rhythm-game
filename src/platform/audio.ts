@@ -13,6 +13,9 @@ export class AudioManager {
     private playStartOffset = 0;
     /** Decoded buffers by URL, so switching between songs doesn't re-fetch. */
     private cache = new Map<string, AudioBuffer>();
+    /** Bumped by every play()/stop()/track switch; a play() that was parked on
+     *  ctx.resume() only proceeds if it is still the latest intent. */
+    private playSeq = 0;
     public loaded = false;
     public playing = false;
 
@@ -52,6 +55,7 @@ export class AudioManager {
     }
 
     stop(): void {
+        this.playSeq++; // invalidate any play() still awaiting ctx.resume()
         if (!this.source || !this.playing) return;
         this.source.stop();
         this.source = null;
@@ -60,7 +64,16 @@ export class AudioManager {
 
     async play(offsetSeconds = 0): Promise<void> {
         if (!this.buffer || this.playing) return;
+        // On the web the AudioContext starts suspended and resume() only
+        // resolves after a user gesture — so this await can park for seconds,
+        // during which more play()/stop()/load() calls may arrive (the select
+        // screens retry the preview every frame). Every such call bumps
+        // playSeq; only the latest intent may start a source, otherwise each
+        // parked call would spawn its own overlapping playback on the first
+        // keypress (the web-demo "two tracks at once" bug).
+        const seq = ++this.playSeq;
         await this.ctx.resume();
+        if (seq !== this.playSeq || this.playing || !this.buffer) return;
         this.source = this.ctx.createBufferSource();
         this.source.buffer = this.buffer;
         this.source.connect(this.masterGain);
