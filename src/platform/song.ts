@@ -6,7 +6,9 @@
 import type { AudioManager } from "./audio";
 import { secondsToBeat, type BPMMap, type StopMap } from "./timing";
 
-export const SONG_FILE = "/audio/song.mp3";
+// Relative (not root-absolute) so it resolves when the game is served from a
+// subdirectory, e.g. the GitHub Pages web demo.
+export const SONG_FILE = "audio/song.mp3";
 
 // Seconds into the audio where beat 0 occurs (first aubio-detected downbeat).
 export const OFFSET = 3.174271;

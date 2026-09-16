@@ -15,7 +15,9 @@ Recurse Center. Learn more at [github.com/fcjr/RCade](https://github.com/fcjr/RC
 
 ```bash
 npm install
-npm run dev        # Vite on :5173 + the RCade cabinet emulator
+npm run dev          # Vite on :5173 + the RCade cabinet emulator
+npm run web:preview  # the browser demo (web/ shim + built game) on :8000,
+                     # exactly as deployed to thill.me/rhythm-game/
 ```
 
 Verification (the machine-checkable done-signal for changes):

@@ -11,7 +11,7 @@ const song: SongDef = {
     id: "mountain-king",
     title: "In the Hall of the Mountain King",
     artist: "Kevin MacLeod",
-    audioFile: "/audio/song.mp3",
+    audioFile: "audio/song.mp3",
 
     // Timing from aubio analysis (see tools/analyze.py).
     offset: 3.174271,
